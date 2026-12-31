@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>My Lyfe Planner</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            script: ['"Dancing Script"', 'cursive'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --bg-page: #FDF8F5;
+      --bg-sidebar: #F6ECE6;
+      --bg-card: #FFFFFF;
+      --accent-main: #E7A6BC;
+      --accent-soft: #FADADD;
+      --accent-deep: #A6657B;
+      --accent-blue: #CFE5F2;
+      --accent-blue-deep: #5B89A6;
+      --text-primary: #4A3B36;
+      --text-muted: #8C766C;
+      --border-soft: #EFE3DC;
+      --pattern-color: #E7A6BC;
+    }
+    body[data-theme="rosa"] { --bg-page: #FDF8F5; --bg-sidebar: #F8E5EA; --accent-main: #E6A4B4; --accent-soft: #FADADD; --accent-deep: #9E586B; --pattern-color: #E6A4B4; --border-soft: #F0DCE1; }
+    body[data-theme="azul"] { --bg-page: #F6FAFD; --bg-sidebar: #E3F0F8; --accent-main: #8CBAD6; --accent-soft: #CFE5F2; --accent-deep: #4A7A96; --pattern-color: #8CBAD6; --border-soft: #D9E8F2; }
+    body[data-theme="beige"] { --bg-page: #FAF6F2; --bg-sidebar: #EFE6DD; --accent-main: #C3A695; --accent-soft: #E8DBD0; --accent-deep: #7A6357; --pattern-color: #C3A695; --border-soft: #E5D9CE; }
+    body[data-theme="lavanda"] { --bg-page: #F9F7FC; --bg-sidebar: #ECE5F5; --accent-main: #B8A1D9; --accent-soft: #E2D6F3; --accent-deep: #6C5291; --pattern-color: #B8A1D9; --border-soft: #E2D9EE; }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body { background-color: var(--bg-page); color: var(--text-primary); overflow-x: hidden; }
+    .header-pattern-dots { background-color: var(--accent-soft); background-image: radial-gradient(rgba(255,255,255,0.72) 2.5px, transparent 2.5px), radial-gradient(rgba(255,255,255,0.55) 2.5px, transparent 2.5px); background-size: 28px 28px; background-position: 0 0, 14px 14px; }
+    .header-pattern-gingham { background-color: #FFFFFF; background-image: linear-gradient(90deg, rgba(255,255,255,0.0) 50%, var(--accent-soft) 50%), linear-gradient(rgba(255,255,255,0.0) 50%, var(--accent-soft) 50%); background-size: 28px 28px; }
+    .header-pattern-solid { background: linear-gradient(135deg, var(--accent-soft) 0%, #FFFFFF 100%); }
+    .card-soft { background: var(--bg-card); border: 1px solid var(--border-soft); box-shadow: 0 6px 24px -8px rgba(122,99,87,0.08); }
+    .kpi-gingham { background-color: #FFFDFD; background-image: linear-gradient(90deg, rgba(255,255,255,0) 50%, var(--accent-soft) 50%), linear-gradient(rgba(255,255,255,0) 50%, var(--accent-soft) 50%); background-size: 16px 16px; }
+    .kpi-accent { background: linear-gradient(135deg, var(--accent-deep) 0%, var(--accent-main) 100%); color: #FFFFFF; }
+    .btn-accent { background-color: var(--accent-deep); color: #FFFFFF; transition: all 0.2s ease; }
+    .btn-accent:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    .nav-item-active { background-color: rgba(255,255,255,0.78); color: var(--accent-deep); font-weight: 600; box-shadow: 0 4px 12px -4px rgba(122,99,87,0.12); }
+    .water-fill { transition: height 0.5s cubic-bezier(0.34,1.56,0.64,1); background: linear-gradient(180deg, #9ECAE6 0%, #6DAAD0 100%); }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .animate-fade { animation: fadeIn 0.28s ease-out forwards; }
+    .safe-pb { padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
+  </style>
+</head>
+<body data-theme="rosa" class="min-h-screen antialiased">
+  <header class="lg:hidden sticky top-0 z-30 backdrop-blur-md bg-[var(--bg-page)]/85 border-b border-[var(--border-soft)] px-4 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-3">
+      <button onclick="toggleSidebar(true)" class="p-2 rounded-xl bg-white border border-[var(--border-soft)] text-[var(--accent-deep)] shadow-sm" aria-label="Abrir menú"><i data-lucide="menu" class="w-5 h-5"></i></button>
+      <div>
+        <h1 id="mobile-dashboard-title" class="font-serif font-semibold text-base leading-tight text-[var(--text-primary)]">My Lyfe Planner</h1>
+        <p id="mobile-date-label" class="text-[11px] text-[var(--text-muted)] capitalize"></p>
+      </div>
+    </div>
+    <button onclick="openSearchModal()" class="p-2 rounded-xl bg-white border border-[var(--border-soft)] text-[var(--text-muted)]" aria-label="Buscar"><i data-lucide="search" class="w-4 h-4"></i></button>
+  </header>
+
+  <div id="sidebar-overlay" onclick="toggleSidebar(false)" class="fixed inset-0 z-40 bg-black/25 backdrop-blur-[2px] hidden lg:hidden"></div>
+
+  <div class="flex min-h-screen">
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-72 max-w-[82vw] bg-[var(--bg-sidebar)] border-r border-[var(--border-soft)] flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-out">
+      <div class="p-5 pb-3 flex items-center justify-between">
+        <div>
+          <h2 id="sidebar-dashboard-title" class="font-serif font-bold text-xl leading-tight text-[var(--text-primary)]">My Lyfe Planner</h2>
+        </div>
+        <button onclick="toggleSidebar(false)" class="lg:hidden p-2 rounded-xl bg-white/70 text-[var(--text-muted)]" aria-label="Cerrar menú"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+
+      <nav class="flex-1 overflow-y-auto px-3 py-2 space-y-1">
+        <div id="nav-main" class="space-y-1"></div>
+
+        <div class="pt-4 pb-1 px-3 flex items-center justify-between">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)] opacity-80">Mis carpetas</span>
+          <button onclick="openAddCustomSectionModal()" class="text-[11px] font-semibold text-[var(--accent-deep)] hover:underline">+ Sección</button>
+        </div>
+        <div id="nav-folders" class="space-y-0.5"></div>
+        <div id="nav-custom-sections" class="space-y-0.5 pt-1"></div>
+
+        <div class="pt-4 pb-1 px-3">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)] opacity-80">Más</span>
+        </div>
+        <button onclick="navigate('settings')" id="nav-btn-settings" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-2xl text-sm text-[var(--text-primary)] hover:bg-white/50 transition">
+          <i data-lucide="settings" class="w-4 h-4 text-[var(--accent-deep)]"></i>
+          <span>Configuración</span>
+        </button>
+      </nav>
+
+      <div class="p-3 border-t border-[var(--border-soft)]/70 space-y-2">
+        <button onclick="openAddCustomSectionModal()" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-2xl bg-[var(--accent-soft)]/75 hover:bg-[var(--accent-soft)] text-xs font-semibold text-[var(--accent-deep)] transition">
+          <i data-lucide="folder-plus" class="w-4 h-4"></i> Nueva sección
+        </button>
+        <button onclick="openSearchModal()" class="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl bg-white/75 hover:bg-white border border-[var(--border-soft)] text-sm text-[var(--text-muted)] transition shadow-sm">
+          <i data-lucide="search" class="w-4 h-4 text-[var(--accent-deep)]"></i>
+          <span>Buscar todo...</span>
+        </button>
+      </div>
+    </aside>
+
+    <main class="flex-1 min-w-0 px-4 sm:px-6 lg:px-8 py-5 lg:py-7 pb-24 lg:pb-10 max-w-6xl mx-auto w-full">
+      <div id="view-container" class="animate-fade"></div>
+    </main>
+  </div>
+
+  <nav class="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/92 backdrop-blur-md border-t border-[var(--border-soft)] px-2 pt-2 safe-pb flex items-center justify-around">
+    <button onclick="navigate('today')" id="mob-nav-today" class="flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[11px] font-medium text-[var(--text-muted)]"><i data-lucide="home" class="w-5 h-5"></i><span>Hoy</span></button>
+    <button onclick="navigate('diary')" id="mob-nav-diary" class="flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[11px] font-medium text-[var(--text-muted)]"><i data-lucide="book-heart" class="w-5 h-5"></i><span>Diario</span></button>
+    <button onclick="navigate('calendar')" id="mob-nav-calendar" class="flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[11px] font-medium text-[var(--text-muted)]"><i data-lucide="calendar" class="w-5 h-5"></i><span>Calendario</span></button>
+    <button onclick="navigate('habits')" id="mob-nav-habits" class="flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[11px] font-medium text-[var(--text-muted)]"><i data-lucide="check-circle-2" class="w-5 h-5"></i><span>Hábitos</span></button>
+    <button onclick="toggleSidebar(true)" class="flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[11px] font-medium text-[var(--text-muted)]"><i data-lucide="layout-grid" class="w-5 h-5"></i><span>Carpetas</span></button>
+  </nav>
+
+  <div id="modal-backdrop" class="fixed inset-0 z-50 bg-black/30 backdrop-blur-[2px] hidden items-center justify-center p-4">
+    <div id="modal-box" class="bg-white rounded-3xl border border-[var(--border-soft)] shadow-2xl w-full max-w-md max-h-[88vh] overflow-y-auto p-5 sm:p-6 animate-fade">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="modal-title" class="font-serif font-semibold text-xl text-[var(--text-primary)]"></h3>
+        <button onclick="closeModal()" class="p-1.5 rounded-full hover:bg-[var(--bg-page)] text-[var(--text-muted)]"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="fixed top-5 right-5 z-[60] hidden items-center gap-2 px-4 py-3 rounded-2xl bg-[var(--text-primary)] text-white text-sm shadow-lg">
+    <i data-lucide="sparkles" class="w-4 h-4 text-pink-200"></i>
+    <span id="toast-text">Guardado</span>
+  </div>
+
+  <input type="file" id="import-json-input" accept="application/json,.json" class="hidden" onchange="handleImportJSON(event)" />
+
+  <script>
+    const STORAGE_KEY = 'my_lyfe_planner_v1';
+    function formatDateKey(d) { return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+    function parseDateKey(k) { const [y,m,d] = k.split('-').map(Number); return new Date(y, m-1, d); }
+    function addDays(d, n) { const r = new Date(d); r.setDate(r.getDate()+n); return r; }
+    function getMonday(d) { const r = new Date(d.getFullYear(), d.getMonth(), d.getDate()); const diff = r.getDay() === 0 ? -6 : 1 - r.getDay(); r.setDate(r.getDate()+diff); return r; }
+    function generateId() { return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+    function escapeHtml(s) { return String(s||'').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+
+    function createDefaultData() {
+      const todayKey = formatDateKey(new Date());
+      return {
+        settings: { userName: 'Amiga', dashboardTitle: 'My Lyfe Planner', theme: 'rosa', headerPattern: 'dots', waterGoal: 8 },
+        habits: [
+          { id: 'h1', title: 'Caminar 30 minutos', subtitle: '30 min', emoji: '🌱' },
+          { id: 'h2', title: 'Leer 10 páginas', subtitle: '15 min', emoji: '📖' },
+          { id: 'h3', title: 'Escribir gratitud', subtitle: '5 min', emoji: '✨' },
+          { id: 'h4', title: 'Estiramiento suave', subtitle: '10 min', emoji: '🧘‍♀️' }
+        ],
+        habitLogs: { [todayKey]: ['h1'] },
+        waterLogs: { [todayKey]: 3 },
+        events: [], bills: [], replies: [], vision: {}, library: [],
+        routines: { manana: [], tarde: [], noche: [] },
+        faith: [], health: [], content: [], personal: [], purchases: [],
+        diary: { [todayKey]: { mood: 'Tranquila 🌿', notes: '', blocks: [] } },
+        customSections: []
+      };
+    }
+
+    let state = loadData();
+    let currentView = 'today';
+    let selectedDateKey = formatDateKey(new Date());
+    let diaryDateKey = formatDateKey(new Date());
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('mi_life_os_dashboard_v1');
+        if (!raw) return createDefaultData();
+        const p = JSON.parse(raw);
+        return { ...createDefaultData(), ...p, settings: { ...createDefaultData().settings, ...(p.settings || {}) } };
+      } catch { return createDefaultData(); }
+    }
+    function saveData(toast = false) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (toast) showToast('Cambios guardados');
+    }
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toast-text').textContent = msg;
+      t.classList.remove('hidden'); t.classList.add('flex');
+      clearTimeout(window._tt);
+      window._tt = setTimeout(() => { t.classList.add('hidden'); t.classList.remove('flex'); }, 2200);
+    }
+
+    const MAIN_NAV = [
+      { id: 'today', label: 'Hoy', icon: 'home' },
+      { id: 'diary', label: 'Diario / Agenda', icon: 'book-heart' },
+      { id: 'calendar', label: 'Calendario', icon: 'calendar' }
+    ];
+    const FOLDER_NAV = [
+      { id: 'habits', label: 'Hábitos', emoji: '🌿' },
+      { id: 'finances', label: 'Finanzas', emoji: '💳' },
+      { id: 'faith', label: 'Fe y Gratitud', emoji: '🤍' },
+      { id: 'personal', label: 'Vida Personal', emoji: '🏡' },
+      { id: 'purchases', label: 'Compras', emoji: '🛍️' }
+    ];
+
+    function applyThemeAndTitles() {
+      document.body.setAttribute('data-theme', state.settings.theme || 'rosa');
+      const title = 'My Lyfe Planner';
+      document.getElementById('sidebar-dashboard-title').textContent = title;
+      document.getElementById('mobile-dashboard-title').textContent = title;
+      document.getElementById('mobile-date-label').textContent = new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
+    }
+
+    function renderNavigation() {
+      document.getElementById('nav-main').innerHTML = MAIN_NAV.map(i => `
+        <button onclick="navigate('${i.id}')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-2xl text-sm transition ${currentView===i.id ? 'nav-item-active' : 'text-[var(--text-primary)] hover:bg-white/50'}">
+          <i data-lucide="${i.icon}" class="w-4 h-4 text-[var(--accent-deep)]"></i><span>${i.label}</span>
+        </button>`).join('');
+
+      document.getElementById('nav-folders').innerHTML = FOLDER_NAV.map(i => `
+        <button onclick="navigate('${i.id}')" class="w-full flex items-center gap-3 px-3 py-2 rounded-2xl text-sm transition ${currentView===i.id ? 'nav-item-active' : 'text-[var(--text-primary)] hover:bg-white/50'}">
+          <span class="text-base leading-none">${i.emoji}</span><span class="truncate">${i.label}</span>
+        </button>`).join('');
+
+      document.getElementById('nav-custom-sections').innerHTML = (state.customSections || []).map(sec => `
+        <button onclick="navigate('custom:${sec.id}')" class="w-full flex items-center gap-3 px-3 py-2 rounded-2xl text-sm transition ${currentView==='custom:'+sec.id ? 'nav-item-active' : 'text-[var(--text-primary)] hover:bg-white/50'}">
+          <span class="text-base leading-none">${escapeHtml(sec.emoji || '✨')}</span><span class="truncate">${escapeHtml(sec.title)}</span>
+        </button>`).join('');
+
+      ['today','diary','calendar','habits'].forEach(id => {
+        const b = document.getElementById('mob-nav-'+id);
+        if (b) b.style.color = currentView === id ? 'var(--accent-deep)' : 'var(--text-muted)';
+      });
+      lucide.createIcons();
+    }
+
+    function toggleSidebar(open) {
+      document.getElementById('sidebar').classList.toggle('-translate-x-full', !open);
+      document.getElementById('sidebar-overlay').classList.toggle('hidden', !open);
+    }
+    function navigate(v) { currentView = v; toggleSidebar(false); renderAll(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+
+    function renderAll() { applyThemeAndTitles(); renderNavigation(); renderView(); }
+
+    function renderView() {
+      const c = document.getElementById('view-container');
+      if (currentView.startsWith('custom:')) {
+        c.innerHTML = viewCustomSection(currentView.split(':')[1]);
+      } else if (currentView === 'diary') {
+        c.innerHTML = viewDiary();
+      } else if (currentView === 'habits') {
+        c.innerHTML = viewHabits();
+      } else if (currentView === 'settings') {
+        c.innerHTML = viewSettings();
+      } else {
+        c.innerHTML = viewToday();
+      }
+      lucide.createIcons();
+    }
+
+    function viewToday() {
+      const waterCount = state.waterLogs[selectedDateKey] || 0;
+      const waterGoal = Math.max(1, Number(state.settings.waterGoal || 8));
+      const waterPct = Math.min(100, Math.round((waterCount / waterGoal) * 100));
+      const doneIds = state.habitLogs[selectedDateKey] || [];
+      const doneCount = doneIds.filter(id => state.habits.some(h => h.id === id)).length;
+      const pat = state.settings.headerPattern === 'gingham' ? 'header-pattern-gingham' : state.settings.headerPattern === 'solid' ? 'header-pattern-solid' : 'header-pattern-dots';
+
+      return `
+        <div class="space-y-5">
+          <section class="relative overflow-hidden rounded-3xl p-5 sm:p-7 border border-[var(--border-soft)] ${pat}">
+            <div class="bg-white/92 rounded-3xl p-5 max-w-xl border border-white">
+              <span class="font-script text-xl text-[var(--accent-deep)] block">Hola de nuevo</span>
+              <h1 class="font-serif text-2xl sm:text-3xl font-bold">Hola, <span class="italic text-[var(--accent-deep)]">${escapeHtml(state.settings.userName)}</span></h1>
+              <p class="text-xs sm:text-sm text-[var(--text-muted)] mt-1">Tu espacio diario sin límite de fecha.</p>
+            </div>
+          </section>
+
+          <section class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <div class="lg:col-span-2 card-soft rounded-3xl p-5">
+              <div class="flex items-center justify-between mb-4">
+                <div><h2 class="font-serif text-xl font-semibold">Hábitos</h2><p class="text-xs text-[var(--text-muted)]">${doneCount} de ${state.habits.length} completados</p></div>
+                <button onclick="navigate('diary')" class="px-3 py-1.5 rounded-full bg-[var(--bg-page)] border border-[var(--border-soft)] text-xs font-semibold text-[var(--accent-deep)]">Abrir Diario</button>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                ${state.habits.map(h => {
+                  const isDone = doneIds.includes(h.id);
+                  return `<button onclick="toggleHabit('${h.id}')" class="text-left p-4 rounded-2xl border flex items-center justify-between ${isDone ? 'bg-[var(--accent-soft)]/45 border-[var(--accent-main)]' : 'bg-[var(--bg-page)]/70 border-[var(--border-soft)]'}">
+                    <span class="text-sm font-semibold ${isDone ? 'line-through opacity-70' : ''}">${escapeHtml(h.title)}</span>
+                    <span>${h.emoji || '✨'}</span>
+                  </button>`;
+                }).join('')}
+              </div>
+            </div>
+
+            <div class="rounded-3xl p-5 border border-[#D4E6F2] bg-[#EAF4FB] flex flex-col items-center justify-between">
+              <div class="w-full flex justify-between"><div><h2 class="font-serif text-xl font-semibold text-[#2E546E]">Beber agua</h2><p class="text-xs text-[#557B94]">${waterCount} de ${waterGoal} vasos</p></div><span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-white/80 text-[#3F6F8F]">${waterPct}%</span></div>
+              <div class="my-4 relative w-24 h-32 rounded-b-[24px] rounded-t-xl border-[3px] border-white/90 bg-white/45 overflow-hidden flex items-end">
+                <div class="water-fill w-full" style="height:${waterPct}%"></div>
+              </div>
+              <div class="w-full flex gap-2">
+                <button onclick="changeWater(-1)" class="w-10 h-10 rounded-full bg-white text-[#3F6F8F] font-bold text-lg">−</button>
+                <button onclick="changeWater(1)" class="flex-1 h-10 rounded-full bg-[#3F6F8F] text-white text-sm font-semibold">+ Sumar vaso</button>
+              </div>
+            </div>
+          </section>
+        </div>`;
+    }
+
+    function viewDiary() {
+      const entry = state.diary[diaryDateKey] || { mood: 'Tranquila 🌿', notes: '', blocks: [] };
+      return `
+        <div class="space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div><h1 class="font-serif text-2xl sm:text-3xl font-bold">📖 Diario / Agenda</h1><p class="text-sm text-[var(--text-muted)]">Escribe y organiza tu día por fecha.</p></div>
+            <div class="flex items-center gap-2">
+              <button onclick="diaryDateKey = formatDateKey(addDays(parseDateKey(diaryDateKey), -1)); renderView();" class="p-2 rounded-full bg-white border border-[var(--border-soft)]"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
+              <input type="date" value="${diaryDateKey}" onchange="diaryDateKey = this.value; renderView();" class="px-3 py-1.5 rounded-2xl bg-white border border-[var(--border-soft)] text-sm" />
+              <button onclick="diaryDateKey = formatDateKey(addDays(parseDateKey(diaryDateKey), 1)); renderView();" class="p-2 rounded-full bg-white border border-[var(--border-soft)]"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+            </div>
+          </div>
+          <div class="card-soft rounded-3xl p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label class="text-xs font-semibold text-[var(--text-muted)]">Estado de ánimo</label>
+              <select onchange="updateDiaryMood(this.value)" class="px-3 py-1.5 rounded-2xl bg-[var(--bg-page)] border border-[var(--border-soft)] text-sm">
+                ${['Tranquila 🌿','Feliz 😊','Enfocada ✨','Cansada 😴','Agradecida 🤍'].map(m => `<option ${entry.mood===m?'selected':''}>${m}</option>`).join('')}
+              </select>
+            </div>
+            <textarea id="diary-notes" rows="7" placeholder="¿Cómo estuvo tu día? Notas, pendientes, reflexiones..." class="w-full px-4 py-3 rounded-2xl bg-[var(--bg-page)] border border-[var(--border-soft)] text-sm">${escapeHtml(entry.notes || '')}</textarea>
+            <button onclick="saveDiaryNotes()" class="px-5 py-2.5 rounded-full btn-accent text-sm font-semibold">Guardar entrada</button>
+          </div>
+        </div>`;
+    }
+    function updateDiaryMood(mood) { state.diary[diaryDateKey] = { ...(state.diary[diaryDateKey] || { notes: '', blocks: [] }), mood }; saveData(true); }
+    function saveDiaryNotes() { const notes = document.getElementById('diary-notes').value; state.diary[diaryDateKey] = { ...(state.diary[diaryDateKey] || { mood: 'Tranquila 🌿', blocks: [] }), notes }; saveData(true); }
+
+    function viewCustomSection(id) {
+      const sec = (state.customSections || []).find(s => s.id === id);
+      if (!sec) return viewToday();
+      return `
+        <div class="space-y-5">
+          <div class="flex items-center justify-between gap-3">
+            <div><h1 class="font-serif text-2xl sm:text-3xl font-bold">${escapeHtml(sec.emoji || '✨')} ${escapeHtml(sec.title)}</h1><p class="text-sm text-[var(--text-muted)]">Sección personalizada</p></div>
+            <button onclick="deleteCustomSection('${sec.id}')" class="px-3 py-1.5 rounded-full bg-rose-50 text-rose-600 border border-rose-200 text-xs font-semibold">Eliminar sección</button>
+          </div>
+          <div class="card-soft rounded-3xl p-5 space-y-3">
+            <form onsubmit="addCustomItem(event, '${sec.id}')" class="flex gap-2">
+              <input name="text" required placeholder="Agregar nota o pendiente..." class="flex-1 px-4 py-2.5 rounded-2xl bg-[var(--bg-page)] border border-[var(--border-soft)] text-sm" />
+              <button type="submit" class="px-4 py-2.5 rounded-2xl btn-accent text-sm font-semibold">Agregar</button>
+            </form>
+            <div class="space-y-2">
+              ${(sec.items || []).map(it => `
+                <div class="flex items-center justify-between p-3 rounded-2xl bg-[var(--bg-page)]">
+                  <button onclick="toggleCustomItem('${sec.id}','${it.id}')" class="flex items-center gap-3 text-left flex-1">
+                    <span class="w-5 h-5 rounded-md border-2 flex items-center justify-center ${it.done ? 'bg-[var(--accent-deep)] border-[var(--accent-deep)] text-white' : 'border-[var(--accent-main)]'}">${it.done ? '✓' : ''}</span>
+                    <span class="text-sm ${it.done ? 'line-through opacity-60' : ''}">${escapeHtml(it.text)}</span>
+                  </button>
+                </div>`).join('')}
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function openAddCustomSectionModal() {
+      openModal('Nueva sección personalizada', `
+        <form onsubmit="submitCustomSection(event)" class="space-y-3">
+          <input name="title" required placeholder="Nombre de la sección (ej. Proyectos, Ideas)" class="w-full px-4 py-2.5 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-page)] text-sm" />
+          <input name="emoji" value="🌸" placeholder="Emoji" class="w-full px-4 py-2.5 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-page)] text-sm" />
+          <button type="submit" class="w-full py-2.5 rounded-2xl btn-accent text-sm font-semibold">Crear sección</button>
+        </form>`);
+    }
+    function submitCustomSection(e) {
+      e.preventDefault();
+      const id = generateId();
+      state.customSections.push({ id, title: e.target.title.value.trim(), emoji: e.target.emoji.value.trim() || '✨', items: [] });
+      saveData(true); closeModal(); navigate('custom:' + id);
+    }
+    function addCustomItem(e, secId) {
+      e.preventDefault();
+      const sec = state.customSections.find(s => s.id === secId);
+      if (!sec) return;
+      sec.items.unshift({ id: generateId(), text: e.target.text.value.trim(), done: false });
+      saveData(true); renderView();
+    }
+    function toggleCustomItem(secId, itemId) {
+      const sec = state.customSections.find(s => s.id === secId);
+      const it = sec && sec.items.find(i => i.id === itemId);
+      if (it) it.done = !it.done;
+      saveData(); renderView();
+    }
+    function deleteCustomSection(secId) {
+      state.customSections = state.customSections.filter(s => s.id !== secId);
+      saveData(true); navigate('today');
+    }
+
+    function toggleHabit(id) {
+      const arr = state.habitLogs[selectedDateKey] || [];
+      const idx = arr.indexOf(id);
+      if (idx === -1) arr.push(id); else arr.splice(idx, 1);
+      state.habitLogs[selectedDateKey] = arr;
+      saveData(); renderView();
+    }
+    function changeWater(d) { state.waterLogs[selectedDateKey] = Math.max(0, (state.waterLogs[selectedDateKey] || 0) + d); saveData(); renderView(); }
+    function viewHabits() { return viewToday(); }
+    function viewSettings() {
+      return `<div class="card-soft rounded-3xl p-5 space-y-3 max-w-xl">
+        <h1 class="font-serif text-2xl font-bold">Configuración</h1>
+        <div class="flex gap-2">${['rosa','azul','beige','lavanda'].map(t => `<button onclick="state.settings.theme='${t}';saveData(true);renderAll();" class="px-4 py-2 rounded-full border text-xs font-semibold capitalize">${t}</button>`).join('')}</div>
+        <button onclick="exportJSON()" class="px-4 py-2 rounded-full btn-accent text-xs font-semibold">Exportar respaldo JSON</button>
+      </div>`;
+    }
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'my-lyfe-planner.json'; a.click();
+    }
+    function openSearchModal() { openModal('Buscar', '<p class="text-sm text-[var(--text-muted)]">Usa el menú lateral para navegar entre tus carpetas y secciones personalizadas.</p>'); }
+    function openModal(title, html) { document.getElementById('modal-title').textContent = title; document.getElementById('modal-body').innerHTML = html; const b = document.getElementById('modal-backdrop'); b.classList.remove('hidden'); b.classList.add('flex'); lucide.createIcons(); }
+    function closeModal() { const b = document.getElementById('modal-backdrop'); b.classList.add('hidden'); b.classList.remove('flex'); }
+    window.addEventListener('load', renderAll);
+  </script>
+</body>
+</html>
